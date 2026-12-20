@@ -1,0 +1,33 @@
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="style.css"/>
+  
+</head>
+<body>
+  <div id="anchors"></div>
+  <main id="hud">
+    <div id="aim"></div>
+    <div id="prompt"></div>
+    <output id="message" aria-live="polite"></output>
+    <section id="race">
+      <strong id="elapsed"></strong><span id="best"></span>
+      <span id="gate"></span><span id="lap"></span><span id="record"></span>
+    </section>
+    <div id="horizon"><i id="bank"></i></div>
+    <section id="dash" hidden="hidden">
+      <div id="flight"></div>
+      <div><b id="speed"></b>KM/H</div>
+      <div id="telemetry"></div>
+      <progress id="throttle" aria-label="Speed"></progress>
+    </section>
+  </main>
+  
+  <section id="travel" hidden="hidden">
+    <strong id="destination"></strong>
+    <progress id="journey" aria-label="Travel"></progress>
+  </section>
+  <script src="screen.js"></script>
+  
+  <script src="main.js"></script>
+</body>
+</html>

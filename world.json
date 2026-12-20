@@ -12,7 +12,6 @@
     "audio/skid_touchdown.wav",
     "audio/tire_skid.wav",
     "audio/utility_rotor.wav",
-    "hud.json",
     "models/apron.json",
     "models/asphalt.json",
     "models/beacon.json",
@@ -29,7 +28,6 @@
     "models/utility_helicopter.json",
     "prefabs/island.json",
     "scripts/client/hud.luau",
-    "scripts/client/timing.luau",
     "scripts/server/laps.luau",
     "scripts/server/respawn.luau",
     "vehicle_bases/helicopter.json",
@@ -39,6 +37,11 @@
     "vehicles/kart2.json",
     "vehicles/kart3.json",
     "vehicles/scout_helicopter.json",
-    "vehicles/utility_helicopter.json"
+    "vehicles/utility_helicopter.json",
+    "ui/manifest.json",
+    "ui/index.html",
+    "ui/style.css",
+    "ui/main.js",
+    "ui/screen.js"
   ]
 }

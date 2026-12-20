@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "screen": "index.html",
+  "toScreen": [
+    "viewport",
+    "anchors",
+    "transition",
+    "hud"
+  ],
+  "fromScreen": [
+    "screen.ready"
+  ]
+}
