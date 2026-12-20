@@ -28,6 +28,7 @@
     "models/scout_helicopter.json",
     "models/utility_helicopter.json",
     "prefabs/island.json",
+    "scripts/client/hud.luau",
     "scripts/client/timing.luau",
     "scripts/server/laps.luau",
     "scripts/server/respawn.luau",
