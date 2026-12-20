@@ -2,7 +2,7 @@ local gates = {"start", "north", "west", "south"}
 local drivers = {}
 
 hook.Add("Start", "Trial.sign", function()
-    local sign = ecs.find("circuit") or ecs.spawn("circuit")
+    local sign = ecs.find("trial_sign") or ecs.spawn("trial_sign")
     sign:set("Position", {x = 18, z = 0})
     sign:set("Sign", {title = "TIME TRIAL", height = 4.8})
 end)
