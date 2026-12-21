@@ -37,11 +37,6 @@
     "vehicles/kart2.json",
     "vehicles/kart3.json",
     "vehicles/scout_helicopter.json",
-    "vehicles/utility_helicopter.json",
-    "ui/manifest.json",
-    "ui/index.html",
-    "ui/style.css",
-    "ui/main.js",
-    "ui/screen.js"
+    "vehicles/utility_helicopter.json"
   ]
 }
