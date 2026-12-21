@@ -1,63 +1,89 @@
-local px, percent = ui.px, ui.percent
-local root = ui.hud()
-local function panel(left, top, width, height)
-    return ui.node(root, {
-        positionType="absolute", left=px(left), top=px(top), width=px(width), height=px(height),
-        backgroundColor="#0a1629ef", borderRadius=px(12), padding=px(14), gap=px(4), flexDirection="column",
-    })
+local px,pct=ui.px,ui.percent
+local root=ui.hud()
+local ink,accent,paper,teal="#0b1120f2","#ffcd58","#f3f8ff","#56dfcf"
+local function panel()
+    local frame=ui.node(root,{positionType="absolute",width=px(380),maxWidth=pct(95),backgroundColor=ink,
+        padding=px(16),flexDirection="column",gap=px(6)})
+    ui.node(frame,{positionType="absolute",top=px(0),left=px(0),height=pct(100),width=px(4),backgroundColor=accent})
+    return frame
 end
-local function text(parent, size, color)
-    return ui.text(parent, {fontSize=size, color=color or "#edf7ff"})
+local function text(parent,size,color)
+    return ui.text(parent,{fontSize=size or 15,color=color or paper,flexShrink=1})
 end
-
-local race = panel(22, 24, 264, 148)
-local lap = text(race, 15, "#7ce6e3")
-local elapsed = text(race, 21)
-local gate = text(race, 15)
-local record = text(race, 14, "#b1c5de")
-local dash = panel(0, 0, 222, 174)
-local speed = text(dash, 34)
-local throttle = ui.meter(dash, {width=percent(100),height=px(6),maximum=200,color="#60e2dd",backgroundColor="#243a56"})
-local telemetry = text(dash, 16)
-local sight = ui.node(root, {positionType="absolute",left=percent(50),top=percent(50)})
-local aim = ui.text(sight, {text="+",fontSize=22,positionType="absolute",left=px(-6),top=px(-14)})
-local bank = ui.node(sight, {positionType="absolute",left=px(-68),width=px(136),height=px(3)})
-local hint = panel(0, 0, 400, 48)
-local prompt = text(hint, 14)
-local message = ui.text(root, {positionType="absolute",top=px(24),fontSize=18,color="#ffe399",backgroundColor="#071320da"})
-hook.Add("Present", "Trial.instruments", function()
-    local h, r = view.hud, view.data or {}
-    local fly = h.altitude >= 0
-    local w, height = view.width, view.height
-    race.visible = r.driving ~= nil and (not r.driving or r.elapsed ~= nil)
+local function row(parent)
+    return ui.node(parent,{alignItems="center",justifyContent="spaceBetween",gap=px(8)})
+end
+local race=panel()
+race.top=px(16)
+local timing=row(race)
+local elapsed=text(timing,24,accent)
+local best=text(timing)
+local route=row(race)
+local gate,lap=text(route,15,teal),text(route,15,teal)
+local record=text(race)
+local dash=panel()
+dash.bottom=px(20)
+local flight=text(dash,13,teal)
+local instruments=row(dash)
+local dial=ui.node(instruments,{flexDirection="column",width=pct(36)})
+local speed=text(dial,40,accent)
+text(dial).text="KM/H"
+ui.node(instruments,{width=px(1),height=pct(90),backgroundColor="#576075"})
+local telemetry=text(instruments,15)
+telemetry.flexGrow=1
+local throttle=ui.meter(dash,{width=pct(100),height=px(6),maximum=200,color=accent,backgroundColor="#394052"})
+local sight=ui.node(root,{positionType="absolute",left=pct(50),top=pct(50),translateX=pct(-50),width=px(112),justifyContent="center"})
+local aim=ui.node(sight,{positionType="absolute",translateY=pct(-50),width=px(6),height=px(6),borderRadius=px(3),backgroundColor=accent})
+local horizon=row(sight)
+for i=1,2 do ui.node(horizon,{width=px(18),height=px(2),backgroundColor=paper}) end
+horizon.width=pct(100)
+local bank=ui.node(horizon,{positionType="absolute",left=px(18),width=px(76),height=px(2)})
+local function callout(bottom,bg,color)
+    return ui.text(root,{positionType="absolute",left=pct(50),translateX=pct(-50),bottom=px(bottom),
+        padding=px(10),color=color,backgroundColor=bg,fontSize=15,maxWidth=pct(90)})
+end
+local prompt=callout(54,accent,ink)
+local message=callout(218,ink,accent)
+local function duration(value) return value and value.." s" or "—" end
+hook.Add("Present","Trial.instruments",function()
+    local h,r=view.hud,view.data or {}
+    local fly=h.altitude>=0
+    local compact=view.height<440
+    for i,p in ipairs({race,dash}) do
+        p.width=compact and pct(44) or px(380)
+        p.left=compact and pct(i==1 and 25 or 75) or pct(50)
+        p.translateX=pct(-50)
+    end
+    race.visible=r.driving~=nil and (not r.driving or r.elapsed~=nil)
     if race.visible then
-        lap.text = r.driving and "LAP  " .. (r.laps + 1) or "TIME TRIAL"
-        elapsed.text = r.driving and r.elapsed .. " s" or "Drive a GT or fly a helicopter"
-        gate.text = r.driving and "Next gate   /   " .. r.gate or ""
-        record.text = r.driving and "Best   " .. (r.best or "-") .. " s\nTrack record   " .. (r.record or "-") .. " s" or ""
+        elapsed.fontSize=compact and 16 or 24
+        elapsed.text=r.driving and duration(r.elapsed) or "Drive a GT or fly a helicopter"
+        best.visible,route.visible,record.visible=r.driving,r.driving,r.driving
+        if r.driving then
+            best.text="Best   "..duration(r.best)
+            gate.text="Next gate   /   "..r.gate
+            lap.text="Lap "..(r.laps+1)
+            record.text="Track record   "..duration(r.record)
+        end
     end
-    dash.visible = fly or h.driving == true
-    dash.left, dash.top = px(w-244), px(height-196)
-    local kmh = math.round(h.speed * 3.6)
-    speed.text, throttle.value = kmh .. " km/h", kmh
-    telemetry.text = fly and "ALT   " .. math.floor(h.altitude) .. " m\nV/S   " .. math.floor(h.climb) .. " m/s"
+    dash.visible=fly or h.driving==true
+    local kmh=math.round(h.speed*3.6)
+    speed.text,throttle.value=tostring(kmh),kmh
+    telemetry.text=fly and "ALT   "..math.floor(h.altitude).." m\nV/S   "..math.floor(h.climb).." m/s"
         or "WASD   Drive\nSpace   Brake\nF   Exit"
-    aim.visible = fly or (not h.driving and h.aiming == true)
-    bank.visible = fly
-    bank.top = px(h.tiltZ * 34)
-    bank.rotate = math.atan(h.tiltX) + (h.inverted and math.pi or 0)
-    bank.backgroundColor = h.inverted and "#ff8460" or "#f1fbff"
-    local instruction = ""
+    aim.visible=fly or (not h.driving and h.aiming==true)
+    horizon.visible=fly
+    bank.top=px(h.tiltZ*34)
+    bank.rotate=math.atan(h.tiltX)+(h.inverted and math.pi or 0)
+    bank.backgroundColor=h.inverted and "#ff8460" or teal
+    flight.visible=fly
     if fly then
-        instruction = h.action.blocked and "Move clear to land" or h.action.landed and "Shift   Take off     F   Exit"
-            or "WASD  Tilt    Q/E  Yaw    Shift/Z  Climb    Mouse  Look"
-    elseif not h.driving and h.interaction and h.interaction ~= "" then
-        instruction = "[F]   " .. h.interaction
+        flight.text=h.action.blocked and "Move clear to land" or h.action.landed and "Shift   Take off     F   Exit"
+            or "WASD   Tilt    Q / E   Yaw    Shift / Z   Climb / Descend    Mouse   Look"
     end
-    hint.visible = instruction ~= ""
-    hint.left, hint.top = px(math.max(0, w/2-200)), px(height-64)
-    prompt.text = instruction
-    message.left = px(w/2-88)
-    message.text = h.notice or h.reward or h.updated or ""
+    prompt.visible=not dash.visible and h.interaction~=nil and h.interaction~=""
+    if prompt.visible then prompt.text="[F]   "..h.interaction end
+    message.text=h.notice or h.reward or h.updated or ""
+    message.visible=message.text~=""
 end)
-ui.overlay()
+ui.overlay({ink=ink,accent=accent,paper=paper})
